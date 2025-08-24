@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MicroPOS - نظام إدارة المبيعات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .app-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .app-title i {
+            margin-left: 15px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        
+        .tab-btn {
+            padding: 12px 20px;
+            background: #5c7cba;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tab-btn:hover {
+            background: #4a6491;
+            transform: translateY(-2px);
+        }
+        
+        .tab-btn.active {
+            background: #2c3e50;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .tab-title {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-title {
+            color: #4a6491;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .invoice-table th, .invoice-table td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .invoice-table th {
+            background-color: #f1f5f9;
+            color: #2c3e50;
+        }
+        
+        .invoice-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            background: #5c7cba;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: #4a6491;
+        }
+        
+        .btn-primary {
+            background: #2c3e50;
+        }
+        
+        .btn-primary:hover {
+            background: #1a2530;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-warning {
+            background: #f39c12;
+        }
+        
+        .btn-warning:hover {
+            background: #d35400;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+        }
+        
+        .btn-success:hover {
+            background: #219653;
+        }
+        
+        .btn-info {
+            background: #3498db;
+        }
+        
+        .btn-info:hover {
+            background: #2980b9;
+        }
+        
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+        
+        .calculation-box {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .calculation-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .total-row {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1em;
+            border-bottom: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #ccc;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .payment-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-direction: column;
+        }
+        
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .client-balance {
+            background: #e8f4fd;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-title {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: auto;
+            padding: 20px;
+            color: #6c757d;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #27ae60;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 2000;
+        }
+        
+        .cashier-section {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .card-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification">تم التحميل بنجاح</div>
+    
+    <div class="container">
+        <header>
+            <h1 class="app-title"><i class="fas fa-cash-register"></i> MicroPOS</h1>
+            <p>نظام إدارة المبيعات والمخازن المتكامل</p>
+        </header>
+        
+        <div class="nav-tabs">
+            <button class="tab-btn" data-tab="purchases"><i class="fas fa-shopping-cart"></i> المشتريات</button>
+            <button class="tab-btn" data-tab="sales"><i class="fas fa-store"></i> المبيعات</button>
+            <button class="tab-btn" data-tab="suppliers"><i class="fas fa-truck-loading"></i> الموردين</button>
+            <button class="tab-btn" data-tab="customers"><i class="fas fa-users"></i> العملاء</button>
+            <button class="tab-btn" data-tab="expenses"><i class="fas fa-money-bill-wave"></i> المصروفات</button>
+            <button class="tab-btn active" data-tab="cashier"><i class="fas fa-cash-register"></i> الصندوق</button>
+            <button class="tab-btn" data-tab="inventory"><i class="fas fa-warehouse"></i> المخزون</button>
+            <button class="tab-btn" data-tab="reports"><i class="fas fa-chart-line"></i> التقارير</button>
+            <button class="tab-btn" data-tab="settings"><i class="fas fa-cog"></i> الإعدادات</button>
+        </div>
+        
+        <!-- Cashier Tab -->
+        <div class="tab-content active" id="cashier">
+            <h2 class="tab-title"><i class="fas fa-cash-register"></i> إدارة الصندوق</h2>
+            
+            <div class="cashier-section">
+                <h3><i class="fas fa-money-bill-wave"></i> رصيد الصندوق</h3>
+                <div class="calculation-box">
+                    <div class="calculation-row">
+                        <span>رصيد أول المدة</span>
+                        <span id="initial-balance">0.00 شيكل</span>
+                    </div>
+                    <div class="calculation-row">
+                        <span>إجمالي الإيرادات</span>
+                        <span id="total-income">0.00 شيكل</span>
+                    </div>
+                    <div class="calculation-row">
+                        <span>إجمالي المدفوعات</span>
+                        <span id="total-payments">0.00 شيكل</span>
+                    </div>
+                    <div class="calculation-row total-row">
+                        <span>الرصيد الحالي</span>
+                        <span id="current-balance">0.00 شيكل</span>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="updateCashBalance()">تحديث الرصيد</button>
+                    <button class="btn btn-info" onclick="adjustInitialBalance()">تعديل رصيد أول المدة</button>
+                </div>
+            </div>
+            
+            <div class="cashier-section">
+                <h3><i class="fas fa-exchange-alt"></i> حركة نقدية جديدة</h3>
+                <div class="card-container">
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-plus-circle"></i> إيداع نقدي</h3>
+                        <div class="form-group">
+                            <label for="deposit-amount">المبلغ (شيكل)</label>
+                            <input type="number" id="deposit-amount" class="form-control" min="0" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label for="deposit-description">الوصف</label>
+                            <input type="text" id="deposit-description" class="form-control" placeholder="وصف الإيداع">
+                        </div>
+                        <button class="btn btn-success" onclick="addDeposit()">إضافة إيداع</button>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-minus-circle"></i> سحب نقدي</h3>
+                        <div class="form-group">
+                            <label for="withdraw-amount">المبلغ (شيكل)</label>
+                            <input type="number" id="withdraw-amount" class="form-control" min="0" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label for="withdraw-description">الوصف</label>
+                            <input type="text" id="withdraw-description" class="form-control" placeholder="وصف السحب">
+                        </div>
+                        <button class="btn btn-warning" onclick="addWithdrawal()">إضافة سحب</button>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-hand-holding-usd"></i> تحصيل من عميل</h3>
+                        <div class="form-group">
+                            <label for="collection-customer">العميل</label>
+                            <select id="collection-customer" class="form-control">
+                                <option value="">اختر العميل</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="collection-amount">المبلغ (شيكل)</label>
+                            <input type="number" id="collection-amount" class="form-control" min="0" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label for="collection-description">الوصف</label>
+                            <input type="text" id="collection-description" class="form-control" placeholder="وصف التحصيل">
+                        </div>
+                        <button class="btn btn-info" onclick="addCollection()">إضافة تحصيل</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="cashier-section">
+                <h3><i class="fas fa-file-invoice-dollar"></i> مدفوعات للموردين</h3>
+                <div class="card-container">
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-money-check"></i> سداد لمورد</h3>
+                        <div class="form-group">
+                            <label for="payment-supplier">المورد</label>
+                            <select id="payment-supplier" class="form-control">
+                                <option value="">اختر المورد</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="payment-amount">المبلغ (شيكل)</label>
+                            <input type="number" id="payment-amount" class="form-control" min="0" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label for="payment-description">الوصف</label>
+                            <input type="text" id="payment-description" class="form-control" placeholder="وصف السداد">
+                        </div>
+                        <button class="btn btn-primary" onclick="addSupplierPayment()">إضافة سداد</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="cashier-section">
+                <h3><i class="fas fa-history"></i> آخر الحركات</h3>
+                <div class="form-group">
+                    <label for="transaction-filter">تصفية الحركات:</label>
+                    <select id="transaction-filter" class="form-control" onchange="refreshTransactions()">
+                        <option value="all">جميع الحركات</option>
+                        <option value="deposit">الإيداعات</option>
+                        <option value="withdraw">السحوبات</option>
+                        <option value="collection">التحصيلات</option>
+                        <option value="payment">المدفوعات</option>
+                    </select>
+                </div>
+                <table class="invoice-table">
+                    <thead>
+                        <tr>
+                            <th>التاريخ</th>
+                            <th>النوع</th>
+                            <th>الوصف</th>
+                            <th>المبلغ (شيكل)</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-list">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Delete Confirmation Modal -->
+        <div class="modal" id="deleteModal">
+            <div class="modal-content">
+                <h3 class="modal-title"><i class="fas fa-exclamation-triangle"></i> تأكيد الحذف</h3>
+                <p>هل أنت متأكد من أنك تريد حذف <span id="itemToDelete">هذا العنصر</span>؟</p>
+                <p class="text-warning">هذا الإجراء لا يمكن التراجع عنه.</p>
+                <div class="modal-actions">
+                    <button class="btn" onclick="hideDeleteModal()">إلغاء</button>
+                    <button class="btn btn-danger" onclick="confirmDelete()">نعم، احذف</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Initial Balance Modal -->
+        <div class="modal" id="initialBalanceModal">
+            <div class="modal-content">
+                <h3 class="modal-title"><i class="fas fa-wallet"></i> تعديل رصيد أول المدة</h3>
+                <div class="form-group">
+                    <label for="new-initial-balance">رصيد أول المدة (شيكل)</label>
+                    <input type="number" id="new-initial-balance" class="form-control" min="0" step="0.01">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn" onclick="hideInitialBalanceModal()">إلغاء</button>
+                    <button class="btn btn-primary" onclick="updateInitialBalance()">حفظ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2023 MicroPOS - نظام إدارة المبيعات والمخازن | جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script>
+        // البيانات التخزينية
+        let data = {
+            settings: {
+                storeName: "متجر MicroPOS",
+                storePhone: "",
+                storeAddress: "",
+                currency: "شيكل",
+                taxRate: 0,
+                lowStockAlert: 5,
+                invoicePrefixSales: "SAL",
+                invoicePrefixPurchases: "PUR",
+                initialBalance: 1000
+            },
+            products: [],
+            suppliers: [],
+            customers: [],
+            purchases: [],
+            sales: [],
+            expenses: [],
+            cashTransactions: [],
+            nextInvoiceNumber: {
+                sales: 1,
+                purchases: 1
+            }
+        };
+
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            initApp();
+            
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tabId = btn.getAttribute('data-tab');
+                    
+                    // Remove active class from all buttons and contents
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked button and corresponding content
+                    btn.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                    
+                    // إذا كان التبويب هو الصندوق، قم بتحديث البيانات
+                    if (tabId === 'cashier') {
+                        updateCashBalance();
+                        refreshTransactions();
+                    }
+                });
+            });
+            
+            // Initialize with current date
+            const today = new Date().toISOString().substr(0, 10);
+            
+            // Load initial data
+            refreshSuppliers();
+            refreshCustomers();
+            refreshTransactions();
+            updateCashBalance();
+            
+            // Show notification
+            setTimeout(() => {
+                document.getElementById('notification').style.display = 'none';
+            }, 3000);
+        });
+
+        // تهيئة التطبيق
+        function initApp() {
+            // تحميل الإعدادات
+            if (data.settings) {
+                document.getElementById('store-name').value = data.settings.storeName || 'متجر MicroPOS';
+                document.getElementById('store-phone').value = data.settings.storePhone || '';
+                document.getElementById('store-address').value = data.settings.storeAddress || '';
+                document.getElementById('store-currency').value = data.settings.currency || 'شيكل';
+                document.getElementById('tax-rate').value = data.settings.taxRate || 0;
+                document.getElementById('low-stock-alert').value = data.settings.lowStockAlert || 5;
+                document.getElementById('invoice-prefix-sales').value = data.settings.invoicePrefixSales || 'SAL';
+                document.getElementById('invoice-prefix-purchases').value = data.settings.invoicePrefixPurchases || 'PUR';
+            }
+            
+            // تحديث واجهة المستخدم
+            updateUI();
+        }
+
+        // حفظ البيانات في localStorage
+        function saveData() {
+            localStorage.setItem('micropos_data', JSON.stringify(data));
+            showNotification('تم حفظ البيانات بنجاح');
+        }
+
+        // تحميل البيانات من localStorage
+        function loadData() {
+            const savedData = localStorage.getItem('micropos_data');
+            if (savedData) {
+                data = JSON.parse(savedData);
+                showNotification('تم تحميل البيانات بنجاح');
+            } else {
+                // بيانات أولية
+                data.products.push({
+                    id: 1,
+                    name: "منتج تجريبي",
+                    category: "عام",
+                    barcode: "",
+                    cost: 10,
+                    price: 15,
+                    stock: 50,
+                    minStock: 5
+                });
+                
+                data.suppliers.push({
+                    id: 1,
+                    name: "مورد تجريبي",
+                    phone: "0551234567",
+                    address: "عنوان تجريبي",
+                    balance: 500
+                });
+                
+                data.customers.push({
+                    id: 1,
+                    name: "عميل تجريبي",
+                    phone: "0550000000",
+                    address: "عنوان العميل",
+                    balance: 300
+                });
+                
+                // إضافة بعض الحركات النقدية الأولية
+                data.cashTransactions.push({
+                    id: 1,
+                    date: new Date().toISOString().substr(0, 10),
+                    type: "deposit",
+                    description: "رصيد أول المدة",
+                    amount: 1000
+                });
+                
+                saveData();
+            }
+        }
+
+        // تحديث واجهة المستخدم
+        function updateUI() {
+            refreshSuppliers();
+            refreshCustomers();
+            refreshTransactions();
+            updateCashBalance();
+        }
+
+        // عرض الإشعارات
+        function showNotification(message, isError = false) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.background = isError ? '#e74c3c' : '#27ae60';
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // ========== إدارة الموردين ========== //
+        function refreshSuppliers() {
+            const suppliersList = document.getElementById('suppliers-list');
+            const purchaseSupplier = document.getElementById('purchase-supplier');
+            const paymentSupplier = document.getElementById('payment-supplier');
+            
+            // تحديث قائمة الموردين
+            suppliersList.innerHTML = '';
+            purchaseSupplier.innerHTML = '<option value="">اختر المورد</option>';
+            paymentSupplier.innerHTML = '<option value="">اختر المورد</option>';
+            
+            data.suppliers.forEach(supplier => {
+                // قائمة الموردين
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${supplier.name}</td>
+                    <td>${supplier.phone}</td>
+                    <td>${supplier.balance.toFixed(2)} شيكل</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" onclick="editSupplier(${supplier.id})">تعديل</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteSupplier(${supplier.id})">حذف</button>
+                    </td>
+                `;
+                suppliersList.appendChild(row);
+                
+                // قائمة الموردين في المشتريات
+                const option = document.createElement('option');
+                option.value = supplier.id;
+                option.textContent = supplier.name;
+                purchaseSupplier.appendChild(option);
+                
+                // قائمة الموردين في المدفوعات
+                const option2 = document.createElement('option');
+                option2.value = supplier.id;
+                option2.textContent = supplier.name;
+                paymentSupplier.appendChild(option2);
+            });
+        }
+
+        // ========== إدارة العملاء ========== //
+        function refreshCustomers() {
+            const customersList = document.getElementById('customers-list');
+            const saleCustomer = document.getElementById('sale-customer');
+            const collectionCustomer = document.getElementById('collection-customer');
+            
+            // تحديث قائمة العملاء
+            customersList.innerHTML = '';
+            saleCustomer.innerHTML = '<option value="">اختر العميل</option>';
+            saleCustomer.innerHTML += '<option value="walkin">عميل نقدي</option>';
+            collectionCustomer.innerHTML = '<option value="">اختر العميل</option>';
+            
+            data.customers.forEach(customer => {
+                // قائمة العملاء
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${customer.name}</td>
+                    <td>${customer.phone}</td>
+                    <td>${customer.balance.toFixed(2)} شيكل</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" onclick="editCustomer(${customer.id})">تعديل</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteCustomer(${customer.id})">حذف</button>
+                    </td>
+                `;
+                customersList.appendChild(row);
+                
+                // قائمة العملاء في المبيعات
+                const option = document.createElement('option');
+                option.value = customer.id;
+                option.textContent = customer.name;
+                saleCustomer.appendChild(option);
+                
+                // قائمة العملاء في التحصيل
+                const option2 = document.createElement('option');
+                option2.value = customer.id;
+                option2.textContent = customer.name;
+                collectionCustomer.appendChild(option2);
+            });
+        }
+
+        // ========== إدارة الصندوق ========== //
+        function updateCashBalance() {
+            // رصيد أول المدة
+            const initialBalance = data.settings.initialBalance || 0;
+            
+            // حساب الإيرادات (الإيداعات + التحصيلات)
+            const deposits = data.cashTransactions
+                .filter(t => t.type === 'deposit')
+                .reduce((sum, trans) => sum + trans.amount, 0);
+                
+            const collections = data.cashTransactions
+                .filter(t => t.type === 'collection')
+                .reduce((sum, trans) => sum + trans.amount, 0);
+                
+            const totalIncome = deposits + collections;
+            
+            // حساب المدفوعات (السحوبات + المدفوعات للموردين)
+            const withdrawals = data.cashTransactions
+                .filter(t => t.type === 'withdraw')
+                .reduce((sum, trans) => sum + trans.amount, 0);
+                
+            const payments = data.cashTransactions
+                .filter(t => t.type === 'payment')
+                .reduce((sum, trans) => sum + trans.amount, 0);
+                
+            const totalPayments = withdrawals + payments;
+            
+            // الرصيد الحالي
+            const currentBalance = initialBalance + totalIncome - totalPayments;
+            
+            // تحديث الواجهة
+            document.getElementById('initial-balance').textContent = initialBalance.toFixed(2) + ' شيكل';
+            document.getElementById('total-income').textContent = totalIncome.toFixed(2) + ' شيكل';
+            document.getElementById('total-payments').textContent = totalPayments.toFixed(2) + ' شيكل';
+            document.getElementById('current-balance').textContent = currentBalance.toFixed(2) + ' شيكل';
+        }
+        
+        function addDeposit() {
+            const amount = parseFloat(document.getElementById('deposit-amount').value) || 0;
+            const description = document.getElementById('deposit-description').value || 'إيداع نقدي';
+            
+            if (amount <= 0) {
+                showNotification('الرجاء إدخال مبلغ صحيح', true);
+                return;
+            }
+            
+            const newId = data.cashTransactions.length > 0 ? Math.max(...data.cashTransactions.map(t => t.id)) + 1 : 1;
+            const date = new Date().toISOString().substr(0, 10);
+            
+            data.cashTransactions.push({
+                id: newId,
+                date,
+                type: 'deposit',
+                description,
+                amount
+            });
+            
+            saveData();
+            refreshTransactions();
+            updateCashBalance();
+            
+            // مسح الحقول
+            document.getElementById('deposit-amount').value = '';
+            document.getElementById('deposit-description').value = '';
+            
+            showNotification('تم إضافة الإيداع بنجاح');
+        }
+        
+        function addWithdrawal() {
+            const amount = parseFloat(document.getElementById('withdraw-amount').value) || 0;
+            const description = document.getElementById('withdraw-description').value || 'سحب نقدي';
+            
+            if (amount <= 0) {
+                showNotification('الرجاء إدخال مبلغ صحيح', true);
+                return;
+            }
+            
+            // التحقق من أن الرصيد كافي
+            const currentBalance = parseFloat(document.getElementById('current-balance').textContent) || 0;
+            if (amount > currentBalance) {
+                showNotification('الرصيد غير كافي للسحب', true);
+                return;
+            }
+            
+            const newId = data.cashTransactions.length > 0 ? Math.max(...data.cashTransactions.map(t => t.id)) + 1 : 1;
+            const date = new Date().toISOString().substr(0, 10);
+            
+            data.cashTransactions.push({
+                id: newId,
+                date,
+                type: 'withdraw',
+                description,
+                amount
+            });
+            
+            saveData();
+            refreshTransactions();
+            updateCashBalance();
+            
+            // مسح الحقول
+            document.getElementById('withdraw-amount').value = '';
+            document.getElementById('withdraw-description').value = '';
+            
+            showNotification('تم إضافة السحب بنجاح');
+        }
+        
+        function addCollection() {
+            const customerId = document.getElementById('collection-customer').value;
+            const amount = parseFloat(document.getElementById('collection-amount').value) || 0;
+            const description = document.getElementById('collection-description').value || 'تحصيل من عميل';
+            
+            if (!customerId) {
+                showNotification('الرجاء اختيار عميل', true);
+                return;
+            }
+            
+            if (amount <= 0) {
+                showNotification('الرجاء إدخال مبلغ صحيح', true);
+                return;
+            }
+            
+            const customer = data.customers.find(c => c.id == customerId);
+            if (!customer) {
+                showNotification('العميل غير موجود', true);
+                return;
+            }
+            
+            // التحقق من أن رصيد العميل كافي
+            if (amount > customer.balance) {
+                showNotification('رصيد العميل غير كافي للتحصيل', true);
+                return;
+            }
+            
+            const newId = data.cashTransactions.length > 0 ? Math.max(...data.cashTransactions.map(t => t.id)) + 1 : 1;
+            const date = new Date().toISOString().substr(0, 10);
+            
+            data.cashTransactions.push({
+                id: newId,
+                date,
+                type: 'collection',
+                description: `${description} - ${customer.name}`,
+                amount,
+                customerId: parseInt(customerId)
+            });
+            
+            // تحديث رصيد العميل
+            customer.balance -= amount;
+            
+            saveData();
+            refreshTransactions();
+            updateCashBalance();
+            refreshCustomers();
+            
+            // مسح الحقول
+            document.getElementById('collection-amount').value = '';
+            document.getElementById('collection-description').value = '';
+            
+            showNotification('تم إضافة التحصيل بنجاح');
+        }
+        
+        function addSupplierPayment() {
+            const supplierId = document.getElementById('payment-supplier').value;
+            const amount = parseFloat(document.getElementById('payment-amount').value) || 0;
+            const description = document.getElementById('payment-description').value || 'سداد لمورد';
+            
+            if (!supplierId) {
+                showNotification('الرجاء اختيار مورد', true);
+                return;
+            }
+            
+            if (amount <= 0) {
+                showNotification('الرجاء إدخال مبلغ صحيح', true);
+                return;
+            }
+            
+            // التحقق من أن الرصيد كافي
+            const currentBalance = parseFloat(document.getElementById('current-balance').textContent) || 0;
+            if (amount > currentBalance) {
+                showNotification('الرصيد غير كافي للسداد', true);
+                return;
+            }
+            
+            const supplier = data.suppliers.find(s => s.id == supplierId);
+            if (!supplier) {
+                showNotification('المورد غير موجود', true);
+                return;
+            }
+            
+            const newId = data.cashTransactions.length > 0 ? Math.max(...data.cashTransactions.map(t => t.id)) + 1 : 1;
+            const date = new Date().toISOString().substr(0, 10);
+            
+            data.cashTransactions.push({
+                id: newId,
+                date,
+                type: 'payment',
+                description: `${description} - ${supplier.name}`,
+                amount,
+                supplierId: parseInt(supplierId)
+            });
+            
+            // تحديث رصيد المورد
+            supplier.balance -= amount;
+            
+            saveData();
+            refreshTransactions();
+            updateCashBalance();
+            refreshSuppliers();
+            
+            // مسح الحقول
+            document.getElementById('payment-amount').value = '';
+            document.getElementById('payment-description').value = '';
+            
+            showNotification('تم إضافة السداد بنجاح');
+        }
+        
+        function refreshTransactions() {
+            const transactionsList = document.getElementById('transactions-list');
+            transactionsList.innerHTML = '';
+            
+            const filter = document.getElementById('transaction-filter').value;
+            
+            // عرض آخر 20 حركة
+            let transactionsToShow = data.cashTransactions;
+            
+            if (filter !== 'all') {
+                transactionsToShow = data.cashTransactions.filter(t => t.type === filter);
+            }
+            
+            // ترتيب الحركات من الأحدث إلى الأقدم
+            transactionsToShow.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            transactionsToShow.slice(0, 20).forEach(trans => {
+                let typeText = '';
+                let typeClass = '';
+                
+                switch (trans.type) {
+                    case 'deposit':
+                        typeText = 'إيداع';
+                        typeClass = 'success';
+                        break;
+                    case 'withdraw':
+                        typeText = 'سحب';
+                        typeClass = 'warning';
+                        break;
+                    case 'collection':
+                        typeText = 'تحصيل';
+                        typeClass = 'info';
+                        break;
+                    case 'payment':
+                        typeText = 'سداد';
+                        typeClass = 'danger';
+                        break;
+                }
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${trans.date}</td>
+                    <td><span class="badge badge-${typeClass}">${typeText}</span></td>
+                    <td>${trans.description}</td>
+                    <td>${trans.amount.toFixed(2)} شيكل</td>
+                    <td>
+                        <button class="btn btn-sm btn-danger" onclick="deleteTransaction(${trans.id})">حذف</button>
+                    </td>
+                `;
+                transactionsList.appendChild(row);
+            });
+        }
+        
+        function deleteTransaction(id) {
+            if (confirm('هل أنت متأكد من حذف هذه الحركة؟')) {
+                const trans = data.cashTransactions.find(t => t.id === id);
+                if (trans) {
+                    // إذا كانت حركة تحصيل، نرجع الرصيد للعميل
+                    if (trans.type === 'collection' && trans.customerId) {
+                        const customer = data.customers.find(c => c.id === trans.customerId);
+                        if (customer) {
+                            customer.balance += trans.amount;
+                        }
+                    }
+                    
+                    // إذا كانت حركة سداد، نرجع الرصيد للمورد
+                    if (trans.type === 'payment' && trans.supplierId) {
+                        const supplier = data.suppliers.find(s => s.id === trans.supplierId);
+                        if (supplier) {
+                            supplier.balance += trans.amount;
+                        }
+                    }
+                    
+                    data.cashTransactions = data.cashTransactions.filter(t => t.id !== id);
+                    saveData();
+                    refreshTransactions();
+                    updateCashBalance();
+                    refreshCustomers();
+                    refreshSuppliers();
+                    
+                    showNotification('تم حذف الحركة بنجاح');
+                }
+            }
+        }
+        
+        function adjustInitialBalance() {
+            document.getElementById('new-initial-balance').value = data.settings.initialBalance || 0;
+            document.getElementById('initialBalanceModal').style.display = 'flex';
+        }
+        
+        function hideInitialBalanceModal() {
+            document.getElementById('initialBalanceModal').style.display = 'none';
+        }
+        
+        function updateInitialBalance() {
+            const newBalance = parseFloat(document.getElementById('new-initial-balance').value) || 0;
+            data.settings.initialBalance = newBalance;
+            saveData();
+            updateCashBalance();
+            hideInitialBalanceModal();
+            showNotification('تم تحديث رصيد أول المدة بنجاح');
+        }
+
+        // ========== Modal Functions ========== //
+        function showDeleteModal(itemName) {
+            document.getElementById('itemToDelete').textContent = itemName;
+            document.getElementById('deleteModal').style.display = 'flex';
+        }
+        
+        function hideDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+        
+        function confirmDelete() {
+            // يمكن تطوير هذه الوظيفة حسب العنصر المراد حذفه
+            hideDeleteModal();
+            showNotification('تم الحذف بنجاح');
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('deleteModal');
+            if (event.target === modal) {
+                hideDeleteModal();
+            }
+            
+            const initialBalanceModal = document.getElementById('initialBalanceModal');
+            if (event.target === initialBalanceModal) {
+                hideInitialBalanceModal();
+            }
+        };
+    </script>
+</body>
+</html>
